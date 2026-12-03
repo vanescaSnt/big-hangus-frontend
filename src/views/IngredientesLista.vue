@@ -84,7 +84,7 @@ function formatarData(data) {
     </form>
 
     <p v-if="carregando" class="estado">Carregando...</p>
-    <p v-else-if="mensagemDeErro" class="estado estado--erro">{{ mensagemDeErro }}</p>
+    <p v-else-if="mensagemDeErro" class="estado estado-erro">{{ mensagemDeErro }}</p>
     <p v-else-if="ingredientes.length === 0" class="estado">Nenhum ingrediente encontrado.</p>
 
     <div v-else class="tabela">
@@ -112,7 +112,7 @@ function formatarData(data) {
             <td>{{ formatarNumero(ingrediente.quantidade_minima) }}</td>
             <td>{{ formatarData(ingrediente.data_validade) }}</td>
             <td>
-              <span :class="['tag', ingrediente.em_baixa ? 'tag--alerta' : 'tag--ok']">
+              <span :class="['tag', ingrediente.em_baixa ? 'tag-alerta' : 'tag-ok']">
                 {{ ingrediente.em_baixa ? 'Estoque baixo' : 'Em estoque' }}
               </span>
             </td>
@@ -120,13 +120,13 @@ function formatarData(data) {
               <div class="acoes-linha">
                 <RouterLink
                   :to="`/ingredientes/${ingrediente.id}`"
-                  class="btn btn--secundario btn--pequeno"
+                  class="btn btn-secundario btn-pequeno"
                 >
                   Editar
                 </RouterLink>
                 <button
                   type="button"
-                  class="btn btn--secundario btn--pequeno"
+                  class="btn btn-secundario btn-pequeno"
                   @click="excluir(ingrediente)"
                 >
                   Excluir
@@ -165,7 +165,7 @@ function formatarData(data) {
   padding: 24px;
 }
 
-.estado--erro {
+.estado-erro {
   color: var(--cor-primaria-escura);
 }
 
