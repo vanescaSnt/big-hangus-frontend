@@ -21,6 +21,8 @@
   --cor-erro-fundo: #fde0e0;
   --cor-confirmacao: #1e6b34;
   --cor-fundo-confirmacao: #e6f4ea;
+  --cor-inativo: #6b6465;
+  --cor-inativo-fundo: #ebe7e4;
 
   --raio: 6px;
 }
@@ -85,16 +87,16 @@ select:focus {
   border-color: var(--cor-primaria-escura);
 }
 
-.btn--secundario {
+.btn-secundario {
   background: var(--cor-superficie);
   color: var(--cor-primaria);
 }
 
-.btn--secundario:hover {
+.btn-secundario:hover {
   background: var(--cor-erro-fundo);
 }
 
-.btn--pequeno {
+.btn-pequeno {
   padding: 4px 10px;
   font-size: 14px;
 }
@@ -139,12 +141,17 @@ th {
   font-weight: 700;
 }
 
-.tag--ok {
+.tag-ok {
   background: var(--cor-sucesso-fundo);
   color: var(--cor-sucesso);
 }
 
-.tag--alerta {
+.tag-alerta {
   background: var(--cor-alerta-fundo);
   color: var(--cor-alerta);
+}
+
+.tag-inativo {
+  background: var(--cor-inativo-fundo);
+  color: var(--cor-inativo);
 }
