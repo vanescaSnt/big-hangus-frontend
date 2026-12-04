@@ -7,9 +7,9 @@ export default createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', redirect: '/ingredientes' },
-    { path: '/ingredientes', component: IngredientesLista },
+    { path: '/ingredientes', component: IngredientesLista, meta: { abas: true } },
     { path: '/ingredientes/novo', component: IngredienteFormulario },
     { path: '/ingredientes/:id', component: IngredienteFormulario },
-    { path: '/produtos', component: ProdutosLista },
+    { path: '/produtos', component: ProdutosLista, meta: { abas: true } },
   ],
 })
