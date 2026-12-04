@@ -1,15 +1,25 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { listarProdutos } from '../services/produtos'
 
-// dados de exemplo que vão ser substituídos pelos dados da API depois
-const produtos = ref([
-  { id: 1, nome: 'X-Bacon Big Hangus', descricao: 'Pão, carne, cheddar e bacon', preco: 29.9, categoria: 'Lanches', status: 'ativo' },
-  { id: 2, nome: 'Batata frita', descricao: 'Porção individual', preco: 14.9, categoria: 'Acompanhamentos', status: 'ativo' },
-  { id: 3, nome: 'Refrigerante lata', descricao: null, preco: 6, categoria: 'Bebidas', status: 'ativo' },
-  { id: 4, nome: 'Milkshake de chocolate', descricao: 'Sazonal', preco: 16, categoria: 'Sobremesas', status: 'inativo' },
-])
-
+const produtos = ref([])
 const busca = ref('')
+const carregando = ref(false)
+const mensagemDeErro = ref('')
+
+async function carregarProdutos() {
+  carregando.value = true
+  mensagemDeErro.value = ''
+  try {
+    produtos.value = await listarProdutos({ nome: busca.value.trim() })
+  } catch (erro) {
+    mensagemDeErro.value = erro.message
+  } finally {
+    carregando.value = false
+  }
+}
+
+onMounted(carregarProdutos)
 
 function formatarPreco(valor) {
   return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -23,12 +33,14 @@ function formatarPreco(valor) {
   </div>
 
   <div class="card">
-    <form class="busca" @submit.prevent>
+    <form class="busca" @submit.prevent="carregarProdutos">
       <input v-model="busca" type="search" placeholder="Buscar produto por nome" />
       <button type="submit" class="btn">Buscar</button>
     </form>
 
-    <p v-if="produtos.length === 0" class="estado">Nenhum produto encontrado.</p>
+    <p v-if="carregando" class="estado">Carregando...</p>
+    <p v-else-if="mensagemDeErro" class="estado estado-erro">{{ mensagemDeErro }}</p>
+    <p v-else-if="produtos.length === 0" class="estado">Nenhum produto encontrado.</p>
 
     <div v-else class="tabela">
       <table>
@@ -49,14 +61,14 @@ function formatarPreco(valor) {
             <td>{{ produto.descricao ?? '—' }}</td>
             <td>{{ formatarPreco(produto.preco) }}</td>
             <td>
-              <span :class="['tag', produto.status === 'ativo' ? 'tag-ok' : 'tag-inativo']">
+              <span :class="['tag', produto.status === 'ativo' ? 'tag--ok' : 'tag--inativo']">
                 {{ produto.status === 'ativo' ? 'Ativo' : 'Inativo' }}
               </span>
             </td>
             <td>
               <div class="acoes-linha">
-                <button type="button" class="btn btn-secundario btn-pequeno">Editar</button>
-                <button type="button" class="btn btn-secundario btn-pequeno">Excluir</button>
+                <button type="button" class="btn btn--secundario btn--pequeno">Editar</button>
+                <button type="button" class="btn btn--secundario btn--pequeno">Excluir</button>
               </div>
             </td>
           </tr>
@@ -89,6 +101,10 @@ function formatarPreco(valor) {
   text-align: center;
   color: var(--cor-texto-suave);
   padding: 24px;
+}
+
+.estado-erro {
+  color: var(--cor-primaria-escura);
 }
 
 .acoes-linha {
