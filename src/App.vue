@@ -5,7 +5,7 @@
   </header>
 
   <main class="conteudo">
-    <nav class="abas">
+    <nav v-if="$route.meta.abas" class="abas">
       <RouterLink to="/ingredientes" class="abas_item">Ingredientes</RouterLink>
       <RouterLink to="/produtos" class="abas_item">Produtos</RouterLink>
     </nav>
@@ -38,13 +38,13 @@
 .conteudo {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 0 20px 48px;
+  padding: 28px 20px 48px;
 }
 
 .abas {
   display: flex;
   gap: 6px;
-  margin: 24px 0 20px;
+  margin-bottom: 20px;
   border-bottom: 2px solid var(--cor-borda);
 }
 
