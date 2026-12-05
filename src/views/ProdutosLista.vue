@@ -1,6 +1,16 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { listarProdutos } from '../services/produtos'
+
+const route = useRoute()
+const router = useRouter()
+
+const MENSAGENS_DE_SUCESSO = {
+  criado: 'Produto cadastrado com sucesso.',
+  alterado: 'Produto alterado com sucesso.',
+}
+const confirmacao = ref(MENSAGENS_DE_SUCESSO[route.query.salvo] ?? '')
 
 const produtos = ref([])
 const busca = ref('')
@@ -19,7 +29,16 @@ async function carregarProdutos() {
   }
 }
 
-onMounted(carregarProdutos)
+onMounted(() => {
+  carregarProdutos()
+  if (confirmacao.value) {
+    router.replace({ path: '/produtos' })
+
+    setTimeout(() => {
+      confirmacao.value = ''
+    }, 4000)
+  }
+})
 
 function formatarPreco(valor) {
   return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -31,6 +50,8 @@ function formatarPreco(valor) {
     <h1>Produtos</h1>
     <RouterLink to="/produtos/novo" class="btn">Novo produto</RouterLink>
   </div>
+
+  <p v-if="confirmacao" class="confirmacao">{{ confirmacao }}</p>
 
   <div class="card">
     <form class="busca" @submit.prevent="carregarProdutos">
@@ -114,5 +135,13 @@ function formatarPreco(valor) {
 .acoes-linha {
   display: flex;
   gap: 6px;
+}
+
+.confirmacao {
+  background: var(--cor-fundo-confirmacao);
+  color: var(--cor-confirmacao);
+  padding: 10px 14px;
+  border-radius: var(--raio);
+  margin-bottom: 16px;
 }
 </style>
