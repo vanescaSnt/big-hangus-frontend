@@ -10,14 +10,24 @@ export class ApiError extends Error {
   }
 }
 
+// o pydantic coloca este prefixo nos erros de regra de negócio
+function limparMensagem(mensagem) {
+  return mensagem.replace(/^Value error, /, '')
+}
+
+// erros que não são de um campo específico (só "body") ficam em "geral"
+function nomeDoCampo(loc) {
+  const caminho = loc.slice(1).join('.')
+  return caminho || 'geral'
+}
+
 function criarErroDaResposta(status, corpoDaResposta, mensagensPadrao) {
   const detalhes = corpoDaResposta?.detail
 
   if (status === 422 && Array.isArray(detalhes)) {
     const errosPorCampo = {}
     for (const detalhe of detalhes) {
-      const campo = detalhe.loc[detalhe.loc.length - 1]
-      errosPorCampo[campo] = detalhe.msg
+      errosPorCampo[nomeDoCampo(detalhe.loc)] = limparMensagem(detalhe.msg)
     }
     return new ApiError(status, 'Há campos inválidos no formulário.', errosPorCampo)
   }
