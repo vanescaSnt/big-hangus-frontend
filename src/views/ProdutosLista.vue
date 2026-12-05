@@ -93,7 +93,7 @@ function formatarPreco(valor) {
                   class="btn btn-secundario btn-pequeno">
                   Editar
                 </RouterLink>
-                <button type="button" class="btn btn--secundario btn--pequeno">Excluir</button>
+                <button type="button" class="btn btn-secundario btn-pequeno">Excluir</button>
               </div>
             </td>
           </tr>
