@@ -61,14 +61,14 @@ function formatarPreco(valor) {
             <td>{{ produto.descricao ?? '—' }}</td>
             <td>{{ formatarPreco(produto.preco) }}</td>
             <td>
-              <span :class="['tag', produto.status === 'ativo' ? 'tag--ok' : 'tag--inativo']">
+              <span :class="['tag', produto.status === 'ativo' ? 'tag-ok' : 'tag-inativo']">
                 {{ produto.status === 'ativo' ? 'Ativo' : 'Inativo' }}
               </span>
             </td>
             <td>
               <div class="acoes-linha">
-                <button type="button" class="btn btn--secundario btn--pequeno">Editar</button>
-                <button type="button" class="btn btn--secundario btn--pequeno">Excluir</button>
+                <button type="button" class="btn btn-secundario btn-pequeno">Editar</button>
+                <button type="button" class="btn btn-secundario btn-pequeno">Excluir</button>
               </div>
             </td>
           </tr>
