@@ -126,7 +126,7 @@ async function salvar() {
     <p v-if="carregando" class="aviso">Carregando...</p>
 
     <form v-else novalidate @submit.prevent="salvar">
-      <p v-if="mensagemDeErro" class="aviso aviso--erro">{{ mensagemDeErro }}</p>
+      <p v-if="mensagemDeErro" class="aviso aviso-erro">{{ mensagemDeErro }}</p>
 
       <div class="campo">
         <label for="nome">Nome</label>
@@ -185,7 +185,7 @@ async function salvar() {
         <button type="submit" class="btn" :disabled="salvando">
           {{ salvando ? 'Salvando...' : 'Salvar' }}
         </button>
-        <RouterLink to="/ingredientes" class="btn btn--secundario">Cancelar</RouterLink>
+        <RouterLink to="/ingredientes" class="btn btn-secundario">Cancelar</RouterLink>
       </div>
     </form>
   </div>
@@ -214,7 +214,7 @@ h1 {
   color: var(--cor-texto-suave);
 }
 
-.aviso--erro {
+.aviso-erro {
   color: var(--cor-primaria-escura);
 }
 

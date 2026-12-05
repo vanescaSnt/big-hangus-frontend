@@ -1,4 +1,3 @@
-import { API_URL } from './api'
 import { requisitar as requisitarApi, ApiError } from './api'
 
 const MENSAGENS_PADRAO = {
