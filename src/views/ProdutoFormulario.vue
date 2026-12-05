@@ -1,10 +1,11 @@
 <script setup>
 import { reactive, ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { consultarProduto } from '../services/produtos'
+import { useRoute, useRouter } from 'vue-router'
+import { consultarProduto, criarProduto, alterarProduto } from '../services/produtos'
 import { listarIngredientes } from '../services/ingredientes'
 
 const route = useRoute()
+const router = useRouter()
 
 const id = route.params.id
 const editando = Boolean(id)
@@ -20,6 +21,13 @@ const formulario = reactive({
 const erros = ref({})
 const mensagemDeErro = ref('')
 const carregando = ref(false)
+const salvando = ref(false)
+
+const errosDaReceita = computed(() =>
+  Object.entries(erros.value)
+    .filter(([campo]) => campo.startsWith('itens_receita'))
+    .map(([, mensagem]) => mensagem)
+)
 
 const ingredientes = ref([])
 const itensReceita = ref([])
@@ -118,14 +126,56 @@ function validar() {
     resultado.preco = 'O valor não pode ser negativo.'
   }
 
+  if (itensReceita.value.length === 0) {
+    resultado.itens_receita = 'Adicione pelo menos um ingrediente à receita.'
+  }
+
   return resultado
 }
 
-function salvar() {
+// transforma o que está no formulário no formato que a API espera
+function montarDados() {
+  return {
+    nome: formulario.nome.trim(),
+    descricao: formulario.descricao.trim() || null, // descrição é opcional
+    preco: Number(formulario.preco),
+    categoria: formulario.categoria.trim(),
+    status: formulario.status,
+    itens_receita: itensReceita.value.map((item) => ({
+      ingrediente_id: item.ingrediente_id,
+      quantidade: item.quantidade,
+    })),
+  }
+}
+
+async function salvar() {
   mensagemDeErro.value = ''
+
   erros.value = validar()
   if (Object.keys(erros.value).length > 0) return
 
+  salvando.value = true
+  try {
+    const dados = montarDados()
+    if (editando) {
+      await alterarProduto(id, dados)
+    } else {
+      await criarProduto(dados)
+    }
+    router.push({
+      path: '/produtos',
+      query: { salvo: editando ? 'alterado' : 'criado' },
+    })
+  } catch (erro) {
+    if (erro.status === 422) {
+      erros.value = erro.errosPorCampo
+      mensagemDeErro.value = erro.errosPorCampo.geral ?? erro.message
+    } else {
+      mensagemDeErro.value = erro.message
+    }
+  } finally {
+    salvando.value = false
+  }
 }
 </script>
 
@@ -239,10 +289,15 @@ function salvar() {
             </tbody>
           </table>
         </div>
+        <p v-for="mensagem in errosDaReceita" :key="mensagem" class="erro">
+          {{ mensagem }}
+        </p>
       </fieldset>
 
       <div class="acoes">
-        <button type="submit" class="btn">Salvar</button>
+        <button type="submit" class="btn" :disabled="salvando">
+          {{ salvando ? 'Salvando...' : 'Salvar' }}
+        </button>
         <RouterLink to="/produtos" class="btn btn-secundario">Cancelar</RouterLink>
       </div>
     </form>
