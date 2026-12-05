@@ -1,7 +1,8 @@
 <script setup>
-import { reactive, ref, onMounted } from 'vue'
+import { reactive, ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { consultarProduto } from '../services/produtos'
+import { listarIngredientes } from '../services/ingredientes'
 
 const route = useRoute()
 
@@ -20,6 +21,14 @@ const erros = ref({})
 const mensagemDeErro = ref('')
 const carregando = ref(false)
 
+const ingredientes = ref([])
+const itensReceita = ref([])
+const novoItem = reactive({ ingrediente_id: '', quantidade: '' })
+const erroDoItem = ref('')
+const unidadeSelecionada = computed(
+  () => ingredientes.value.find((i) => i.id === novoItem.ingrediente_id)?.unidade_medida ?? ''
+)
+
 async function carregarProduto() {
   carregando.value = true
   try {
@@ -29,6 +38,12 @@ async function carregarProduto() {
     formulario.preco = produto.preco
     formulario.categoria = produto.categoria
     formulario.status = produto.status
+    itensReceita.value = produto.itens_receita.map((item) => ({
+      ingrediente_id: item.ingrediente.id,
+      nome: item.ingrediente.nome,
+      unidade_medida: item.ingrediente.unidade_medida,
+      quantidade: Number(item.quantidade),
+    }))
   } catch (erro) {
     mensagemDeErro.value = erro.message
   } finally {
@@ -36,9 +51,55 @@ async function carregarProduto() {
   }
 }
 
+async function carregarIngredientes() {
+  try {
+    ingredientes.value = await listarIngredientes()
+  } catch (erro) {
+    mensagemDeErro.value = erro.message
+  }
+}
+
 onMounted(() => {
+  carregarIngredientes()
   if (editando) carregarProduto()
 })
+
+function formatarNumero(valor) {
+  return Number(valor).toLocaleString('pt-BR')
+}
+
+function adicionarItem() {
+  erroDoItem.value = ''
+
+  const ingrediente = ingredientes.value.find((i) => i.id === novoItem.ingrediente_id)
+  const quantidade = Number(novoItem.quantidade)
+
+  if (!ingrediente) {
+    erroDoItem.value = 'Escolha um ingrediente.'
+    return
+  }
+  if (!(quantidade > 0)) {
+    erroDoItem.value = 'A quantidade deve ser maior que zero.'
+    return
+  }
+  if (itensReceita.value.some((item) => item.ingrediente_id === ingrediente.id)) {
+    erroDoItem.value = 'Este ingrediente já está na receita.'
+    return
+  }
+
+  itensReceita.value.push({
+    ingrediente_id: ingrediente.id,
+    nome: ingrediente.nome,
+    unidade_medida: ingrediente.unidade_medida,
+    quantidade,
+  })
+  novoItem.ingrediente_id = ''
+  novoItem.quantidade = ''
+}
+
+function removerItem(ingredienteId) {
+  itensReceita.value = itensReceita.value.filter((item) => item.ingrediente_id !== ingredienteId)
+}
 
 function validar() {
   const resultado = {}
@@ -110,6 +171,76 @@ function salvar() {
         <p v-if="erros.status" class="erro">{{ erros.status }}</p>
       </div>
 
+      <fieldset class="receita">
+        <legend>Receita</legend>
+
+        <div class="receita-novo">
+          <div class="campo">
+            <label for="ingrediente">Ingrediente</label>
+            <select id="ingrediente" v-model="novoItem.ingrediente_id">
+              <option value="">Selecione</option>
+              <option
+                v-for="ingrediente in ingredientes"
+                :key="ingrediente.id"
+                :value="ingrediente.id"
+              >
+                {{ ingrediente.nome }}
+              </option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="quantidade">
+              Quantidade{{ unidadeSelecionada ? ` (${unidadeSelecionada})` : '' }}
+            </label>
+            <input
+              id="quantidade"
+              v-model="novoItem.quantidade"
+              type="number"
+              step="0.001"
+              min="0"
+              @keydown.enter.prevent="adicionarItem"
+            />
+          </div>
+
+          <button type="button" class="btn btn-secundario" @click="adicionarItem">
+            Adicionar
+          </button>
+        </div>
+
+        <p v-if="erroDoItem" class="erro">{{ erroDoItem }}</p>
+
+        <p v-if="itensReceita.length === 0" class="receita-vazia">
+          Nenhum ingrediente adicionado.
+        </p>
+
+        <div v-else class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th>Ingrediente</th>
+                <th>Quantidade</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in itensReceita" :key="item.ingrediente_id">
+                <td>{{ item.nome }}</td>
+                <td>{{ formatarNumero(item.quantidade) }} {{ item.unidade_medida }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-secundario btn-pequeno"
+                    @click="removerItem(item.ingrediente_id)">
+                    Remover
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+
       <div class="acoes">
         <button type="submit" class="btn">Salvar</button>
         <RouterLink to="/produtos" class="btn btn-secundario">Cancelar</RouterLink>
@@ -149,5 +280,35 @@ h1 {
   display: flex;
   gap: 10px;
   margin-top: 8px;
+}
+
+.receita {
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.receita legend {
+  padding: 0 8px;
+  font-weight: 700;
+}
+
+.receita-novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.receita-novo .campo {
+  flex: 1;
+  min-width: 180px;
+  margin-bottom: 0;
+}
+
+.receita-vazia {
+  color: var(--cor-texto-suave);
 }
 </style>
