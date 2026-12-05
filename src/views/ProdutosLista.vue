@@ -1,6 +1,16 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { listarProdutos } from '../services/produtos'
+
+const route = useRoute()
+const router = useRouter()
+
+const MENSAGENS_DE_SUCESSO = {
+  criado: 'Produto cadastrado com sucesso.',
+  alterado: 'Produto alterado com sucesso.',
+}
+const confirmacao = ref(MENSAGENS_DE_SUCESSO[route.query.salvo] ?? '')
 
 const produtos = ref([])
 const busca = ref('')
@@ -19,7 +29,16 @@ async function carregarProdutos() {
   }
 }
 
-onMounted(carregarProdutos)
+onMounted(() => {
+  carregarProdutos()
+  if (confirmacao.value) {
+    router.replace({ path: '/produtos' })
+
+    setTimeout(() => {
+      confirmacao.value = ''
+    }, 4000)
+  }
+})
 
 function formatarPreco(valor) {
   return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -29,8 +48,10 @@ function formatarPreco(valor) {
 <template>
   <div class="topo">
     <h1>Produtos</h1>
-    <button type="button" class="btn">Novo produto</button>
+    <RouterLink to="/produtos/novo" class="btn">Novo produto</RouterLink>
   </div>
+
+  <p v-if="confirmacao" class="confirmacao">{{ confirmacao }}</p>
 
   <div class="card">
     <form class="busca" @submit.prevent="carregarProdutos">
@@ -61,13 +82,17 @@ function formatarPreco(valor) {
             <td>{{ produto.descricao ?? '—' }}</td>
             <td>{{ formatarPreco(produto.preco) }}</td>
             <td>
-              <span :class="['tag', produto.status === 'ativo' ? 'tag-ok' : 'tag-inativo']">
+              <span :class="['tag', produto.status === 'ativo' ? 'tag--ok' : 'tag--inativo']">
                 {{ produto.status === 'ativo' ? 'Ativo' : 'Inativo' }}
               </span>
             </td>
             <td>
               <div class="acoes-linha">
-                <button type="button" class="btn btn-secundario btn-pequeno">Editar</button>
+                <RouterLink
+                  :to="`/produtos/${produto.id}`"
+                  class="btn btn-secundario btn-pequeno">
+                  Editar
+                </RouterLink>
                 <button type="button" class="btn btn-secundario btn-pequeno">Excluir</button>
               </div>
             </td>
@@ -110,5 +135,13 @@ function formatarPreco(valor) {
 .acoes-linha {
   display: flex;
   gap: 6px;
+}
+
+.confirmacao {
+  background: var(--cor-fundo-confirmacao);
+  color: var(--cor-confirmacao);
+  padding: 10px 14px;
+  border-radius: var(--raio);
+  margin-bottom: 16px;
 }
 </style>
