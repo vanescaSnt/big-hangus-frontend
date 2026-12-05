@@ -29,7 +29,7 @@ function formatarPreco(valor) {
 <template>
   <div class="topo">
     <h1>Produtos</h1>
-    <button type="button" class="btn">Novo produto</button>
+    <RouterLink to="/produtos/novo" class="btn">Novo produto</RouterLink>
   </div>
 
   <div class="card">
@@ -67,7 +67,11 @@ function formatarPreco(valor) {
             </td>
             <td>
               <div class="acoes-linha">
-                <button type="button" class="btn btn--secundario btn--pequeno">Editar</button>
+                <RouterLink
+                  :to="`/produtos/${produto.id}`"
+                  class="btn btn-secundario btn-pequeno">
+                  Editar
+                </RouterLink>
                 <button type="button" class="btn btn--secundario btn--pequeno">Excluir</button>
               </div>
             </td>
