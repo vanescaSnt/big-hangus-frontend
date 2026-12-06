@@ -16,6 +16,7 @@ const produtos = ref([])
 const busca = ref('')
 const carregando = ref(false)
 const mensagemDeErro = ref('')
+const erroDaExclusao = ref('')
 
 async function carregarProdutos() {
   carregando.value = true
@@ -33,6 +34,9 @@ async function excluir(produto) {
   const confirmou = window.confirm(`Deseja realmente excluir "${produto.nome}"?`)
   if (!confirmou) return
 
+  erroDaExclusao.value = ''
+  confirmacao.value = ''
+
   try {
     await excluirProduto(produto.id)
     await carregarProdutos()
@@ -41,7 +45,8 @@ async function excluir(produto) {
       confirmacao.value = ''
     }, 4000)
   } catch (erro) {
-    console.error(erro)
+    erroDaExclusao.value = erro.message
+    if (erro.status === 404) carregarProdutos()
   }
 }
 
@@ -68,6 +73,7 @@ function formatarPreco(valor) {
   </div>
 
   <p v-if="confirmacao" class="confirmacao">{{ confirmacao }}</p>
+  <p v-if="erroDaExclusao" class="erro-exclusao">{{ erroDaExclusao }}</p>
 
   <div class="card">
     <form class="busca" @submit.prevent="carregarProdutos">
