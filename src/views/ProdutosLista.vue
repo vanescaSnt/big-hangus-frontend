@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { listarProdutos } from '../services/produtos'
+import { listarProdutos, excluirProduto } from '../services/produtos'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,6 +16,7 @@ const produtos = ref([])
 const busca = ref('')
 const carregando = ref(false)
 const mensagemDeErro = ref('')
+const erroDaExclusao = ref('')
 
 async function carregarProdutos() {
   carregando.value = true
@@ -26,6 +27,26 @@ async function carregarProdutos() {
     mensagemDeErro.value = erro.message
   } finally {
     carregando.value = false
+  }
+}
+
+async function excluir(produto) {
+  const confirmou = window.confirm(`Deseja realmente excluir "${produto.nome}"?`)
+  if (!confirmou) return
+
+  erroDaExclusao.value = ''
+  confirmacao.value = ''
+
+  try {
+    await excluirProduto(produto.id)
+    await carregarProdutos()
+    confirmacao.value = 'Produto excluído com sucesso.'
+    setTimeout(() => {
+      confirmacao.value = ''
+    }, 4000)
+  } catch (erro) {
+    erroDaExclusao.value = erro.message
+    if (erro.status === 404) carregarProdutos()
   }
 }
 
@@ -52,6 +73,7 @@ function formatarPreco(valor) {
   </div>
 
   <p v-if="confirmacao" class="confirmacao">{{ confirmacao }}</p>
+  <p v-if="erroDaExclusao" class="erro-exclusao">{{ erroDaExclusao }}</p>
 
   <div class="card">
     <form class="busca" @submit.prevent="carregarProdutos">
@@ -93,7 +115,12 @@ function formatarPreco(valor) {
                   class="btn btn-secundario btn-pequeno">
                   Editar
                 </RouterLink>
-                <button type="button" class="btn btn-secundario btn-pequeno">Excluir</button>
+                <button
+                  type="button"
+                  class="btn btn-secundario btn-pequeno"
+                  @click="excluir(produto)">
+                  Excluir
+                </button>
               </div>
             </td>
           </tr>
