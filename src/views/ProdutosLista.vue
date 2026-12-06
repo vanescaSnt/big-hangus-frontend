@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { listarProdutos } from '../services/produtos'
+import { listarProdutos, excluirProduto } from '../services/produtos'
 
 const route = useRoute()
 const router = useRouter()
@@ -26,6 +26,22 @@ async function carregarProdutos() {
     mensagemDeErro.value = erro.message
   } finally {
     carregando.value = false
+  }
+}
+
+async function excluir(produto) {
+  const confirmou = window.confirm(`Deseja realmente excluir "${produto.nome}"?`)
+  if (!confirmou) return
+
+  try {
+    await excluirProduto(produto.id)
+    await carregarProdutos()
+    confirmacao.value = 'Produto excluído com sucesso.'
+    setTimeout(() => {
+      confirmacao.value = ''
+    }, 4000)
+  } catch (erro) {
+    console.error(erro)
   }
 }
 
@@ -93,7 +109,12 @@ function formatarPreco(valor) {
                   class="btn btn-secundario btn-pequeno">
                   Editar
                 </RouterLink>
-                <button type="button" class="btn btn-secundario btn-pequeno">Excluir</button>
+                <button
+                  type="button"
+                  class="btn btn-secundario btn-pequeno"
+                  @click="excluir(produto)">
+                  Excluir
+                </button>
               </div>
             </td>
           </tr>
